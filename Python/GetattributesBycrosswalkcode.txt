@@ -1,0 +1,58 @@
+import json
+
+# Define the source to filter by
+TARGET_SOURCE = "Allianz_Source1"
+
+# Load the entity response file
+with open(r"C:\Users\yravisai\Downloads\Utilites\entity_response.json", "r") as f:
+    data = json.load(f)
+
+# Extract attributes and crosswalks
+attributes = data.get("attributes", {})
+crosswalks = data.get("crosswalks", [])
+
+# Build a mapping from attribute URI to source type
+uri_to_source = {}
+for crosswalk in crosswalks:
+    source_type = crosswalk.get("type", "").split("/")[-1]
+    for attr_uri in crosswalk.get("attributes", []):
+        uri_to_source[attr_uri] = source_type
+
+# Prepare the filtered output structure
+filtered_attributes = {}
+
+for attr_name, attr_values in attributes.items():
+    for attr in attr_values:
+        # Handle nested attributes
+        if isinstance(attr, dict) and "value" in attr and isinstance(attr["value"], dict):
+            nested_values = attr["value"]
+            for nested_attr_name, nested_attr_values in nested_values.items():
+                for nested_attr in nested_attr_values:
+                    uri = nested_attr.get("uri")
+                    value = nested_attr.get("value")
+                    ov = nested_attr.get("ov", False)
+                    source = uri_to_source.get(uri, "Unknown Source")
+                    if source == TARGET_SOURCE:
+                        key = f"{attr_name}.{nested_attr_name}"
+                        filtered_attributes.setdefault(key, []).append({
+                            "value": value,
+                            "ov": ov,
+                            "source": source
+                        })
+        else:
+            uri = attr.get("uri")
+            value = attr.get("value")
+            ov = attr.get("ov", False)
+            source = uri_to_source.get(uri, "Unknown Source")
+            if source == TARGET_SOURCE:
+                filtered_attributes.setdefault(attr_name, []).append({
+                    "value": value,
+                    "ov": ov,
+                    "source": source
+                })
+
+# Save the filtered result to a JSON file
+with open(r"C:\Users\yravisai\Downloads\Utilites\filtered_attributes.json", "w") as f:
+    json.dump(filtered_attributes, f, indent=2)
+
+print("✅ Filtered mapping complete. Output saved to 'filtered_attributes.json'")

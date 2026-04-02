@@ -1,0 +1,86 @@
+import json
+import requests
+
+# --- CONFIGURATION ---
+ACCESS_TOKEN = "s.AAAqCyi1L_1gCynVLQCGL4wmAJHoAe4znhDuElkG-9OtkPMH8YMAgHF-bZk8_Et8Yqf6____EAKLAH4AegDyaSAAxlqXr3Xf1Gwp6esreiAKyCNNHBoHaAIBRRRIgog8FhqkCMTTRB7NpHkej4YiepCg6YHCIYI8kaRNsMgPKE4EQpD3PBMaYBKOTVA0iSjRxGkooEdEerbhWGWNSfqYl8AVfR3O1uEXfob_W4M51qwxyuH0a_syxyzWmE-XDSs7jggFkjDHHtsIrF3V_9mKZa291H1apbsFWbqzeJvgy5SDPBBHRd-SXms91qjf2O8s12qsheVJX6Y88oWxFVrhMGisLJ5iQK8mfY5fZO16cKAIyPKe2zpHYYIe0MMa5Sb1yxe_j1m7HskDa9CkgSSHtX5--Z6q2FNDngy5k2df5s6Wk75fZjsbkbWLeVPDVo3J88ovndfOyNp-9CV9ebr8vh2pnfR9R4tqy7N3tsfnII182WHt6kj_aYVjpC8yTZJ6N11SjX2uuPCf_vT6pNLxt1_8pYPTq0UfsnZN9lglfdVyz6l-SZSsXRcVyFRrckdHI4O-hCGSvq912F-t286zMAUXwoAAQQZrCAMFAQEGBwUGAo79dU282bB6X1l-s0-vmrLTqtwC5ZGR5_d1FCZrMYyl8sPXyKfVd3XMm7ay76vH2p5uLYWHfadLkSs0QghptLzLkCgt-h5Dr1qyz691jcq_L9fhiOzTqp5FnQ37u-qv3xdncUn19NjVa0ZbWymmAYFcqGGOIZEZkhQUJCkMazEECUJRjlJNbxIAgTCOwyAKQxgGQQgUBEEYigCjKMqQUYwIBUNSPSSgKKcqWajpXfv4eOnYR_PWuD9_zF7NcHnRACUIDkdceLGl8gGAAVfGK4GSRMjlJgMrnHGrYYOq95u7B7Xx50VIiv-uM1vX6TozFpJSMLq7SJeTSODWKEgmzUbgpZAROTUxbK0MaNJCSP-ahbjiIlc0rbycmyxrYBqK3clvyZH9wZd7YcPNxSTIcCfHm2fB3K4-dvojjT7arD2UbW7kXhcS_lFeE4tdmptWRW_QK5e1gYF1UgGWw6YBfv5-xi0KtbwGnbM2Wx8QHKH7FPiXWUkOCE_xYFViF63jEDGJO3iterZztHey2kBOyiY0h-ZfUqB4EMgkT4_Oa_IkiHYRDmzjyFNGIACqlU5YqYjrmSwUsLFeGU5J4sUP8YbpLh-HnjssXWTyMI84gql1Q0x0JSK5hNJ8nzBAS92JAbW4mOBikcU1OVQB6X095UMnAz0iJoGRBnfrmPDDokBO7UzCFaF0LLrHotCh_AaZQ8D5SyyH4hiX43I0pM0cFb9QQfIezT7dMgfLQMjiEFdzFmS33i54uyjfk1IN9Xu-KXWqml9a6ksmMtqE5_JS-axslKzeaPKb_tWUvHYEk3M7aLQZuAh3POXHswhsITjKKDpaMiytSBuXdzA0_5e2cXnyCjLmdZuN-jV7IOTf1K1RggNjGqeKkKxY_je488Rdj9XXuxHOpakCChfS_XKKG1xiPIklEUQpod6ae8py3b3AxwAp0YaguOTFE1kXhhyHP9GselYNCLlGWjaVIbWD6czmmhmT8AEk-ZyzEzQpMrYPWJqCbGzRJ1DAGmsIR40AZ84Pa4RWaU6pwZEy6htbtqhG6Lns_ByTNvG-W0GZnoSrKTurzocnqFWYygdOd9ewV1wh8wSl6WVD4s0jYd4qmK1tHIi27R2CGb-jVDZiCDTuPtWnuC3IeEIEUusaGnL0uLhfqev_B_z80Ruh_Yu46Z2_iDYyLagRy8s8hpGcGwG2MkhXhwUD5kHELGmCtax-oKTb1lprir6yLblyxfga2YnDRfnlg1hgBjZv0c8I67e1cqDs9pMXpAnYSeb7kHC3G3S0OAFxfjtlQsP0U8ifS52IilTnwXsO7XWWfRuWvPpcjnShwLHKST0dO-IKb7pQhUkUuJurCg.vxHRYu-pJ5KXCBxHIofr5f1t4I6IZRFxQg7T2k4OfvjDL4FufqwkVRzZPMBNiezbp1LG8rm4R7e2GLhecj5WIbhkW3Qw_JkWy6kbBjnkPUniSMzzcMyM6PggrkNeWOJfOfp0DMFXetzjpgalzA3cq0jyL0UmbwFZuzX7OcdnsEQh2gKu22SMzik_hnzOff7-Jx8v4ZCzcTdEfk-nrRmmt2s01yeWBmfiwsd0QYDOSDHhH4JnvPm0HKca_FV53_gTP19RlhxjWxTMCMhiwZ0gzyA23wtsaPEz5ruMkOBrHUUzkh9QE2cZs6cZXUPSCzXjw8JoGUbUOPLrvMRPHhxkwA"
+INPUT_FILE_PATH = "crosswalk_input.json"
+OUTPUT_FILE_PATH = "filtered_attributes.json"
+RELTIO_BASE_URL = "https://test-usg.reltio.com/reltio/api"
+
+# Load input file
+with open(INPUT_FILE_PATH, "r") as f:
+    input_data = json.load(f)
+
+tenant_id = input_data.get("tenantId")
+source_type = input_data.get("sourceType")
+crosswalk_value = input_data.get("crosswalkValue")
+agent_id = input_data.get("AgentId")  # Optional
+
+# Fetch entity
+url = f"{RELTIO_BASE_URL}/{tenant_id}/entities/_byCrosswalk/{crosswalk_value}?type={source_type}&options=allValues"
+headers = {
+    "Authorization": f"Bearer {ACCESS_TOKEN}",
+    "Content-Type": "application/json"
+}
+response = requests.get(url, headers=headers)
+response.raise_for_status()
+entity_data = response.json()
+
+if isinstance(entity_data, list):
+    entity_data = entity_data[0]
+
+attributes = entity_data.get("object", {}).get("attributes", {})
+crosswalks = entity_data.get("object", {}).get("crosswalks", [])
+
+# Map URIs to source
+uri_to_source = {}
+for crosswalk in crosswalks:
+    source = crosswalk.get("type", "").split("/")[-1]
+    for attr_uri in crosswalk.get("attributes", []):
+        uri_to_source[attr_uri] = source
+
+# Filter attributes
+filtered_attributes = {}
+
+for attr_name, attr_values in attributes.items():
+    for attr in attr_values:
+        uri = attr.get("uri")
+        value = attr.get("value")
+        ov = attr.get("ov", False)
+        source = uri_to_source.get(uri, "Unknown Source")
+
+        # Handle complex nested attributes
+        if isinstance(value, dict):
+            for sub_attr_name, sub_attr_values in value.items():
+                for sub_attr in sub_attr_values:
+                    sub_uri = sub_attr.get("uri")
+                    sub_value = sub_attr.get("value")
+                    sub_ov = sub_attr.get("ov", False)
+                    sub_source = uri_to_source.get(sub_uri, "Unknown Source")
+
+                    if sub_source == source_type:
+                        key = f"{attr_name}.{sub_attr_name}"
+                        filtered_attributes.setdefault(key, []).append({
+                            "value": sub_value,
+                            "ov": sub_ov,
+                            "source": sub_source
+                            
+                        })
+        else:
+            is_agent_match = True
+            if agent_id and attr_name == "AgentId":
+                is_agent_match = str(value) == str(agent_id)
+
+            if source == source_type and is_agent_match:
+                filtered_attributes.setdefault(attr_name, []).append({
+                    "value": value,
+                    "ov": ov,
+                    "source": source
+                    
+                })
+
+# Save result
+with open(OUTPUT_FILE_PATH, "w") as f:
+    json.dump(filtered_attributes, f, indent=2)
+
+print(f"\n✅ Filtered attributes saved to '{OUTPUT_FILE_PATH}'")
